@@ -70,17 +70,17 @@ internal class OceanBuoyancy : MonoBehaviour
         var commands = new NativeArray<RaycastCommand>(count, Allocator.Temp);
         var results = new NativeArray<RaycastHit>(count, Allocator.Temp);
 
-        var rayLength = (float)radiusMax + 10f;
+        var rayLength = (float)radiusMax;
 
         for (int i = 0; i < count; ++i)
         {
             var partPos = buoyancies[i].part.transform.position;
-            var up = (partPos - bodyPos).normalized;
+            var up = body.GetSurfaceNVector(partPos);
 
             commands[i] = new RaycastCommand(
                 bodyPos + up * rayLength,
                 -up,
-                rayLength,
+                rayLength * 2f,
                 OceanUtil.WaterLayerMask
             );
         }

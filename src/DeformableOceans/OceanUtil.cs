@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Kopernicus;
+using UnityEngine;
 
 namespace DeformableOceans;
 
@@ -14,7 +15,7 @@ internal static class OceanUtil
         InstanceIdEqualityComparer.Instance
     );
 
-    internal static bool GetOceanMaxRadius(CelestialBody body, out double radius)
+    internal static bool GetOceanMaxRadius(this CelestialBody body, out double radius)
     {
         radius = 0.0;
 
@@ -31,6 +32,16 @@ internal static class OceanUtil
         OceanMaxRadius.Add(body, radiusMax);
         radius = radiusMax ?? 0.0;
         return radiusMax.HasValue;
+    }
+
+    internal static Vector3 GetSurfaceNVector(
+        this CelestialBody body,
+        Vector3 position,
+        bool isRadial = false
+    )
+    {
+        var latlon = body.GetLatitudeAndLongitude(position, isRadial);
+        return body.GetSurfaceNVector(latlon.x, latlon.y);
     }
 
     private static double? GetOceanMaxRadiusImpl(CelestialBody body)
