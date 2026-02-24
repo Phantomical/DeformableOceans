@@ -1,0 +1,165 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using Kopernicus;
+
+namespace DeformableOceans;
+
+internal static class OceanUtil
+{
+    static readonly Dictionary<CelestialBody, double?> OceanMaxRadius = new(
+        InstanceIdEqualityComparer.Instance
+    );
+
+    internal static bool GetOceanMaxRadius(CelestialBody body, out double radius)
+    {
+        radius = 0.0;
+
+        if (!body.ocean)
+            return false;
+
+        if (OceanMaxRadius.TryGetValue(body, out var radiusMax))
+        {
+            radius = radiusMax ?? 0.0;
+            return radiusMax.HasValue;
+        }
+
+        radiusMax = GetOceanMaxRadiusImpl(body);
+        OceanMaxRadius.Add(body, radiusMax);
+        radius = radiusMax ?? 0.0;
+        return radiusMax.HasValue;
+    }
+
+    private static double? GetOceanMaxRadiusImpl(CelestialBody body)
+    {
+        if (!body.ocean)
+            return null;
+
+        var pqs = body.pqsController;
+        if (pqs == null)
+            return null;
+
+        double? radius = null;
+        foreach (var child in pqs.ChildSpheres)
+        {
+            if (child == null)
+                continue;
+
+            var mod = Utility.GetMod<PQSMod_OceanCollider>(child);
+            if (mod.IsNullOrDestroyed())
+                continue;
+
+            var radiusMax = child.radiusMax;
+            radius = Math.Max(radius ?? 0.0, radiusMax);
+        }
+
+        return radius;
+    }
+
+    sealed class InstanceIdEqualityComparer : IEqualityComparer<CelestialBody>
+    {
+        internal static readonly InstanceIdEqualityComparer Instance = new();
+
+        public bool Equals(CelestialBody x, CelestialBody y) =>
+            x.GetInstanceID() == y.GetInstanceID();
+
+        public int GetHashCode(CelestialBody obj) => obj.GetInstanceID();
+    }
+}
+
+#pragma warning disable IDE0041 // Use 'is null' check
+static class UnityExtensions
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool RefEquals(
+        this UnityEngine.Object unityObject,
+        UnityEngine.Object otherUnityObject
+    )
+    {
+        return ReferenceEquals(unityObject, otherUnityObject);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool RefNotEquals(
+        this UnityEngine.Object unityObject,
+        UnityEngine.Object otherUnityObject
+    )
+    {
+        return !ReferenceEquals(unityObject, otherUnityObject);
+    }
+
+    public static bool NotDestroyedRefEquals(
+        this UnityEngine.Object unityObject,
+        UnityEngine.Object otherUnityObject
+    )
+    {
+        if (ReferenceEquals(unityObject, otherUnityObject))
+            return true;
+
+        if (ReferenceEquals(otherUnityObject, null) && unityObject.m_CachedPtr == IntPtr.Zero)
+            return true;
+
+        if (ReferenceEquals(unityObject, null) && otherUnityObject.m_CachedPtr == IntPtr.Zero)
+            return true;
+
+        return false;
+    }
+
+    public static bool NotDestroyedRefNotEquals(
+        this UnityEngine.Object unityObject,
+        UnityEngine.Object otherUnityObject
+    )
+    {
+        if (ReferenceEquals(unityObject, otherUnityObject))
+            return false;
+
+        if (ReferenceEquals(otherUnityObject, null) && unityObject.m_CachedPtr == IntPtr.Zero)
+            return false;
+
+        if (ReferenceEquals(unityObject, null) && otherUnityObject.m_CachedPtr == IntPtr.Zero)
+            return false;
+
+        return true;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsDestroyed(this UnityEngine.Object unityObject)
+    {
+        return unityObject.m_CachedPtr == IntPtr.Zero;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsNullRef(this UnityEngine.Object unityObject)
+    {
+        return ReferenceEquals(unityObject, null);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsNotNullRef(this UnityEngine.Object unityObject)
+    {
+        return !ReferenceEquals(unityObject, null);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsNullOrDestroyed(this UnityEngine.Object unityObject)
+    {
+        return ReferenceEquals(unityObject, null) || unityObject.m_CachedPtr == IntPtr.Zero;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsNotNullOrDestroyed(this UnityEngine.Object unityObject)
+    {
+        return !ReferenceEquals(unityObject, null) && unityObject.m_CachedPtr != IntPtr.Zero;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T DestroyedAsNull<T>(this T unityObject)
+        where T : UnityEngine.Object
+    {
+        if (ReferenceEquals(unityObject, null) || unityObject.m_CachedPtr == IntPtr.Zero)
+            return null;
+
+        return unityObject;
+    }
+}
+#pragma warning restore IDE0041 // Use 'is null' check

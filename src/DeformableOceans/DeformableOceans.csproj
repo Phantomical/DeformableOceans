@@ -19,6 +19,7 @@
 
     <ItemGroup>
         <Publicize Include="Assembly-CSharp" />
+        <Publicize Include="UnityEngine.CoreModule:UnityEngine.Object.m_CachedPtr" />
     </ItemGroup>
 
     <ItemGroup>
