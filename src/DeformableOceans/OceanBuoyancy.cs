@@ -5,11 +5,24 @@ using UnityEngine;
 namespace DeformableOceans;
 
 [KSPAddon(KSPAddon.Startup.Flight, once: false)]
-internal class OceanBuoyancyUpdater : MonoBehaviour
+internal class OceanBuoyancy : MonoBehaviour
 {
+    internal static OceanBuoyancy Instance;
+
     private List<PartBuoyancy> buoyancies = [];
 
-    public void FixedUpdate()
+    void Awake()
+    {
+        Instance = this;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance.RefEquals(this))
+            Instance = null;
+    }
+
+    void FixedUpdate()
     {
         if (!FlightGlobals.ready)
             return;
