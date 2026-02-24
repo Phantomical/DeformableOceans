@@ -7,6 +7,9 @@ namespace DeformableOceans;
 
 internal static class OceanUtil
 {
+    internal const int WaterLayer = 4;
+    internal const int WaterLayerMask = 1 << WaterLayer;
+
     static readonly Dictionary<CelestialBody, double?> OceanMaxRadius = new(
         InstanceIdEqualityComparer.Instance
     );

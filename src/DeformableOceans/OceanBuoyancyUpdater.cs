@@ -7,8 +7,6 @@ namespace DeformableOceans;
 [KSPAddon(KSPAddon.Startup.Flight, once: false)]
 internal class OceanBuoyancyUpdater : MonoBehaviour
 {
-    private const int WaterLayerMask = 1 << 4;
-
     private List<PartBuoyancy> buoyancies = [];
 
     public void FixedUpdate()
@@ -70,7 +68,7 @@ internal class OceanBuoyancyUpdater : MonoBehaviour
                 bodyPos + up * rayLength,
                 -up,
                 rayLength,
-                WaterLayerMask
+                OceanUtil.WaterLayerMask
             );
         }
 
