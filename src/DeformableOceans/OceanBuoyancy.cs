@@ -97,5 +97,7 @@ internal class OceanBuoyancy : MonoBehaviour
             else
                 buoyancy.waterLevel = FlightGlobals.getAltitudeAtPos(result.point, body);
         }
+
+        buoyancies.Clear();
     }
 }
