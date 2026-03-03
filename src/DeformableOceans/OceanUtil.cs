@@ -122,6 +122,45 @@ internal static class OceanUtil
         return ocean.GetSurfaceHeight(radial);
     }
 
+    /// <summary>
+    /// Returns the terrain altitude at the given lat/lon, clamped to the ocean surface
+    /// when <paramref name="underwater"/> is <c>false</c>. Sets
+    /// <paramref name="isOcean"/> to <c>true</c> when the returned height is the ocean
+    /// surface rather than terrain.
+    /// </summary>
+    internal static double TerrainAltitude(
+        CelestialBody body,
+        double latitude,
+        double longitude,
+        bool underwater,
+        out bool isOcean
+    )
+    {
+        isOcean = false;
+
+        var pqs = body.pqsController;
+        if (pqs.IsNullOrDestroyed())
+            return 0.0;
+
+        Vector3d radial =
+            QuaternionD.AngleAxis(longitude, Vector3d.down)
+            * QuaternionD.AngleAxis(latitude, Vector3d.forward)
+            * Vector3d.right;
+
+        double radius = pqs.GetSurfaceHeight(radial);
+        if (body.ocean && !underwater)
+        {
+            double oceanRadius = GetSurfaceHeight(body, radial);
+            if (radius <= oceanRadius)
+            {
+                radius = oceanRadius;
+                isOcean = true;
+            }
+        }
+
+        return radius - pqs.radius;
+    }
+
     sealed class InstanceIdEqualityComparer : IEqualityComparer<CelestialBody>
     {
         internal static readonly InstanceIdEqualityComparer Instance = new();

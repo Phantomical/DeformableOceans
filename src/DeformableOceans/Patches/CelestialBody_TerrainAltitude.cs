@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using HarmonyLib;
-using UnityEngine;
 
 namespace DeformableOceans.Patches;
 
@@ -20,30 +19,7 @@ static class CelestialBody_TerrainAltitude
         out double __result
     )
     {
-        __result = TerrainAltitude(__instance, latitude, longitude, allowNegative);
+        __result = OceanUtil.TerrainAltitude(__instance, latitude, longitude, allowNegative, out _);
         return false;
-    }
-
-    static double TerrainAltitude(
-        CelestialBody body,
-        double latitude,
-        double longitude,
-        bool allowNegative
-    )
-    {
-        if (body.pqsController.IsNullOrDestroyed())
-            return 0.0;
-
-        Vector3d radial = body.GetRelSurfaceNVector(latitude, longitude);
-
-        double radius = body.pqsController.GetSurfaceHeight(radial);
-        if (body.ocean && !allowNegative)
-        {
-            double oceanRadius = OceanUtil.GetSurfaceHeight(body, radial);
-            if (radius <= oceanRadius)
-                radius = oceanRadius;
-        }
-
-        return radius - body.pqsController.radius;
     }
 }

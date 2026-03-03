@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using FinePrint.Utilities;
 using HarmonyLib;
-using UnityEngine;
 
 namespace DeformableOceans.Patches;
 
@@ -21,33 +20,7 @@ static class CelestialUtilities_TerrainAltitude
         out double __result
     )
     {
-        __result = TerrainAltitude(body, latitude, longitude, underwater);
+        __result = OceanUtil.TerrainAltitude(body, latitude, longitude, underwater, out _);
         return false;
-    }
-
-    static double TerrainAltitude(
-        CelestialBody body,
-        double latitude,
-        double longitude,
-        bool underwater
-    )
-    {
-        if (body.pqsController.IsNullOrDestroyed())
-            return 0.0;
-
-        Vector3d radial =
-            QuaternionD.AngleAxis(longitude, Vector3d.down)
-            * QuaternionD.AngleAxis(latitude, Vector3d.forward)
-            * Vector3d.right;
-
-        double radius = body.pqsController.GetSurfaceHeight(radial);
-        if (body.ocean && !underwater)
-        {
-            double oceanRadius = OceanUtil.GetSurfaceHeight(body, radial);
-            if (radius <= oceanRadius)
-                radius = oceanRadius;
-        }
-
-        return radius - body.pqsController.radius;
     }
 }
