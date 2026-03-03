@@ -14,6 +14,9 @@ internal static class OceanUtil
     static readonly Dictionary<CelestialBody, double?> OceanMaxRadius = new(
         InstanceIdEqualityComparer.Instance
     );
+    static readonly Dictionary<CelestialBody, PQS> OceanSpheres = new(
+        InstanceIdEqualityComparer.Instance
+    );
 
     internal static bool GetOceanMaxRadius(this CelestialBody body, out double radius)
     {
@@ -32,16 +35,6 @@ internal static class OceanUtil
         OceanMaxRadius.Add(body, radiusMax);
         radius = radiusMax ?? 0.0;
         return radiusMax.HasValue;
-    }
-
-    internal static Vector3 GetSurfaceNVector(
-        this CelestialBody body,
-        Vector3 position,
-        bool isRadial = false
-    )
-    {
-        var latlon = body.GetLatitudeAndLongitude(position, isRadial);
-        return body.GetSurfaceNVector(latlon.x, latlon.y);
     }
 
     private static double? GetOceanMaxRadiusImpl(CelestialBody body)
@@ -68,6 +61,65 @@ internal static class OceanUtil
         }
 
         return radius;
+    }
+
+    internal static PQS GetFirstOceanSphere(CelestialBody body)
+    {
+        if (!body.ocean)
+            return null;
+
+        if (OceanSpheres.TryGetValue(body, out var sphere))
+            return sphere;
+
+        sphere = GetFirstOceanSphereImpl(body);
+        OceanSpheres.Add(body, sphere);
+        return sphere;
+    }
+
+    private static PQS GetFirstOceanSphereImpl(CelestialBody body)
+    {
+        if (!body.ocean)
+            return null;
+
+        var pqs = body.pqsController;
+        if (pqs == null)
+            return null;
+
+        foreach (var child in pqs.ChildSpheres)
+        {
+            if (child == null)
+                continue;
+
+            var mod = Utility.GetMod<PQSMod_OceanCollider>(child);
+            if (mod.IsNullOrDestroyed())
+                continue;
+
+            return child;
+        }
+
+        return null;
+    }
+
+    internal static Vector3 GetSurfaceNVector(
+        this CelestialBody body,
+        Vector3 position,
+        bool isRadial = false
+    )
+    {
+        var latlon = body.GetLatitudeAndLongitude(position, isRadial);
+        return body.GetSurfaceNVector(latlon.x, latlon.y);
+    }
+
+    internal static double GetSurfaceHeight(this CelestialBody body, Vector3d radial)
+    {
+        if (!body.ocean)
+            return 0.0;
+
+        var ocean = GetFirstOceanSphere(body);
+        if (ocean.IsNullOrDestroyed())
+            return 0.0;
+
+        return ocean.GetSurfaceHeight(radial);
     }
 
     sealed class InstanceIdEqualityComparer : IEqualityComparer<CelestialBody>
