@@ -35,7 +35,7 @@ static class KerbalEVA_ClamberCheck
     );
 
     static readonly MethodInfo GetWaterLevelMethod = SymbolExtensions.GetMethodInfo(() =>
-        GetWaterLevel(null)
+        OceanUtil.GetWaterLevel((PartModule)null)
     );
 
     static IEnumerable<CodeInstruction> Transpiler(
@@ -82,13 +82,5 @@ static class KerbalEVA_ClamberCheck
         );
 
         return matcher.InstructionEnumeration();
-    }
-
-    static double GetWaterLevel(KerbalEVA eva)
-    {
-        var buoyancy = eva.part.partBuoyancy;
-        if (buoyancy != null)
-            return buoyancy.waterLevel;
-        return 0.0;
     }
 }

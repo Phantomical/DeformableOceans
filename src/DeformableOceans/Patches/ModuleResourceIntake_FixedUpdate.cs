@@ -24,7 +24,7 @@ static class ModuleResourceIntake_FixedUpdate
     );
 
     static readonly MethodInfo GetWaterLevelMethod = SymbolExtensions.GetMethodInfo(() =>
-        GetWaterLevel(null)
+        OceanUtil.GetWaterLevel((PartModule)null)
     );
 
     static IEnumerable<CodeInstruction> Transpiler(
@@ -53,13 +53,5 @@ static class ModuleResourceIntake_FixedUpdate
             });
 
         return matcher.InstructionEnumeration();
-    }
-
-    static double GetWaterLevel(ModuleResourceIntake intake)
-    {
-        var buoyancy = intake.part.partBuoyancy;
-        if (buoyancy != null)
-            return buoyancy.waterLevel;
-        return 0.0;
     }
 }

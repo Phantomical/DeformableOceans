@@ -16,7 +16,7 @@ static class FlightIntegrator_DragCubeSetupAndPartAeroStats
     static readonly FieldInfo AtmDensityField = typeof(Part).GetField(nameof(Part.atmDensity));
 
     static readonly MethodInfo GetWaterLevelMethod = SymbolExtensions.GetMethodInfo(() =>
-        GetWaterLevel(null)
+        OceanUtil.GetWaterLevel((Part)null)
     );
 
     static IEnumerable<CodeInstruction> Transpiler(
@@ -62,14 +62,5 @@ static class FlightIntegrator_DragCubeSetupAndPartAeroStats
             );
 
         return matcher.InstructionEnumeration();
-    }
-
-    static double GetWaterLevel(Part part)
-    {
-        var buoyancy = part.partBuoyancy;
-        if (buoyancy.IsNullOrDestroyed())
-            return 0.0;
-
-        return buoyancy.waterLevel;
     }
 }

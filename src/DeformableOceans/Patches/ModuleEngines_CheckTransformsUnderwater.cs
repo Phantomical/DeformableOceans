@@ -24,7 +24,7 @@ static class ModuleEngines_CheckTransformsUnderwater
     );
 
     static readonly MethodInfo GetWaterLevelMethod = SymbolExtensions.GetMethodInfo(() =>
-        GetWaterLevel(null)
+        OceanUtil.GetWaterLevel((PartModule)null)
     );
 
     static IEnumerable<CodeInstruction> Transpiler(
@@ -57,13 +57,5 @@ static class ModuleEngines_CheckTransformsUnderwater
             });
 
         return matcher.InstructionEnumeration();
-    }
-
-    static double GetWaterLevel(ModuleEngines engine)
-    {
-        var buoyancy = engine.part.partBuoyancy;
-        if (buoyancy != null)
-            return buoyancy.waterLevel;
-        return 0.0;
     }
 }
