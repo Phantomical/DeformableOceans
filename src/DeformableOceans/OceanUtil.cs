@@ -161,6 +161,24 @@ internal static class OceanUtil
         return radius - pqs.radius;
     }
 
+    internal static double GetWaterLevel(PartModule module)
+    {
+        if (module.IsNullOrDestroyed())
+            return 0.0;
+
+        return GetWaterLevel(module.part);
+    }
+
+    internal static double GetWaterLevel(Part part)
+    {
+        if (part.IsNullOrDestroyed())
+            return 0.0;
+        if (part.partBuoyancy.IsNullOrDestroyed())
+            return 0.0;
+
+        return part.partBuoyancy.waterLevel;
+    }
+
     sealed class InstanceIdEqualityComparer : IEqualityComparer<CelestialBody>
     {
         internal static readonly InstanceIdEqualityComparer Instance = new();
